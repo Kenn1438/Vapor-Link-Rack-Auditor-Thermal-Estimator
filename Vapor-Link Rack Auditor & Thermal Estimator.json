@@ -1,0 +1,130 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import  {
+    Calculator,
+    Server,
+    Plus,
+    Trash2,
+    ChevronRight,
+    Save,
+    Download,
+    AlterTriangle,
+    CheckCircle,
+    Thermometer,
+    ArrowLeft,
+    Database,
+    Info,
+} from 'luicide-react';
+
+const HARDWARE CATALOG =[
+    {id: 'lu-gen-server', name: 'Standard IU'}
+Server', typicalWatts: 350. uSize: 1' },
+    {id: '2u-storage', name: 'High-Density'}
+Storage (2U) ', typicalWatts: 600, uSize: 2},
+    {id: 'core-switch', name: ''
+Core Switch (48-port)', typicalWatts: 150, uSize:1},
+    {id: 'ups-3kva', name:  '3kVA UPS'}
+(Idle) ', typicalWatts: 80, uSize: 2 },
+    {id: 'blade-chassis', name: 'Blade Chassis'}
+(Full)', typicalWatts: 4500, uSize: 10 }'
+];
+
+const COOLING THRESHOLDS = {
+    SAFE: 12000,
+    WARNING: 24000
+};
+
+const ThermalMath = {
+    toBTU: (watts) => watts * 3.41214,
+    toCFM: (watts, deltaT = 20) => (watts * 3.16) / deltaT,
+    fromAmps: (amps, volts) => amps * volts,
+};
+
+const App = () => { 
+    const [surveys, setSurveys] = useStates([]);
+
+const [activeSurveyId, setActiveSurveyId] =useState(null);
+
+const [activeRackId,setActiveRackId] = useState(null)
+
+const [view, setView] = useState('dashboard'); 
+
+const [showToast, setshowToast] = useState(nu;ll);
+
+    useEffect()) => {
+        const saved
+= localstorage.getItem(getItem('vapor_link_data');
+    if (saved) setSurveys(JSON.parse(saved));}, []);
+
+    useEffect ()) => {
+=localstorage.setitem('vapor_link_data', JSON.stringify(surveys));
+    }, [surveys]);
+
+    const createSurvey = () => {
+        const newSurvey = {
+            id: Date.now().toString(),
+            name: 'Site Survey
+${new Date(). toLocaleDateString()}',
+      date:new Date().toIOSString(),
+      racks: []
+    };
+    setSurveys([...surveys, newSurvey]);
+    setActiveSurveyId(newSurvey.id);
+    setView('survey');
+    };
+
+    const addRack = (SurveyID) => {
+        const newRack = {
+            id: Date.now() .toString(),
+            name: 'Rack ${survey.find(s => s.id=== surveyID) .racks.lenght + 1}',
+            uHeight: 42,
+            equipement: []
+        };
+        const updated =survey.map(s => s.id === SurveyID ? { ...s, racks: [...s.racks, newRack] } : s
+    };
+    setSurvey(updated);
+};
+
+    const addEquipement
+= (surveyID, rackId, itme) => {
+     const updated =survey.map(s => {
+        if (s.id !== surveyId) return s;
+        return { ...s,
+                racks: s.racks.map(r => {
+                    if (r.id !== rackId) return r;
+
+return { ...r, equipment: [...r,equipment, { ...item, instanceId: Date.now() + Math.random() }]
+ };
+            })
+         };
+    });
+    setSurveys(updated);
+    triggerToast('Hardware Added');
+};
+
+const removeEquipment
+= (surveyId, rackId, instanceId) => {
+    const updated = surveys.map(s =>  {
+        if (s.id !== surveyId) return s;
+        return {...s,
+                racks: s.racks.map(r => {
+                    if (r.id !==rackId) return r;
+    
+return { ...r, equipment: r.equipment.filter(e==> e.instanceID !== instanceID) };
+                })
+        };
+    });
+    setSurvey(updated);
+};
+
+const triggerToast = (msg) => {
+    setShowToast(msg);
+    setTimeout(() => setShowToast(null), 2000);
+};
+
+const exportData = () => {
+    const datStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(survey,null, 2));
+    const downloadAnchornode
+=document.createElement('a');
+
+}
+
